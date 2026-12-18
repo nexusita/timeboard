@@ -1,5 +1,5 @@
-// Service worker: salva l'app sul telefono per usarla anche senza rete.
-const CACHE = 'le-mie-ore-v1';
+// Timeboard: salva l'app sul telefono per usarla anche senza rete.
+const CACHE = 'timeboard-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,15 +15,37 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Risponde subito dalla copia salvata e intanto la aggiorna in background.
+// Pagina: prova prima la rete (così vedi subito le versioni nuove), con copia salvata se non c'è rete o è lenta.
+// Il resto (icone, manifest): copia salvata subito e aggiornamento in background.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
+
+  if (isPage) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const fromCache = () => cache.match('./index.html').then(r => r || cache.match(req, { ignoreSearch: true }));
+      try {
+        const net = await Promise.race([
+          fetch(req),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
+        ]);
+        if (net && net.ok) { cache.put('./index.html', net.clone()); return net; }
+        return (await fromCache()) || net;
+      } catch (err) {
+        return (await fromCache()) || Response.error();
+      }
+    })());
+    return;
+  }
+
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(r => {
-        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    caches.match(req, { ignoreSearch: true }).then(hit => {
+      const net = fetch(req).then(r => {
+        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return r;
-      }).catch(() => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined));
+      }).catch(() => hit);
       return hit || net;
     })
   );
