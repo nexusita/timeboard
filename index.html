@@ -26,8 +26,11 @@
   --shadow:0 10px 32px rgba(40,70,140,.12),0 1px 3px rgba(40,70,140,.06);
   --seg:rgba(118,118,128,.14); --thumb:rgba(255,255,255,.94);
   --sheetbg:rgba(247,249,254,.8); --scrim:rgba(20,30,60,.28); --swipe:#8e8e93;
-  --spring:cubic-bezier(.34,1.45,.55,1); --soft:cubic-bezier(.25,1.1,.4,1); --ease:cubic-bezier(.22,.9,.3,1);
+  --spring:cubic-bezier(.25,1.12,.4,1); --ease:cubic-bezier(.32,.72,0,1); --soft:cubic-bezier(.32,.72,0,1);
   color-scheme:light;
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root{--spring:linear(0,0.0261,0.0917,0.1812,0.2826,0.3872,0.4887,0.5833,0.6685,0.743,0.8065,0.8595,0.9027,0.9369,0.9635,0.9834,0.9979,1.0079,1.0143,1.018,1.0197,1.0198,1.019,1.0175,1.0156,1.0135,1.0114,1.0094,1.0076,1.006,1.0046,1.0034,1.0024,1.0017,1.001,1.0006,1)}
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme]){
@@ -73,16 +76,17 @@ body::before{
     radial-gradient(60% 44% at 28% 98%,var(--blob3),transparent 70%),
     linear-gradient(180deg,var(--bg1),var(--bg2));
 }
-button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;transition:transform .45s var(--spring),filter .2s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;transition:transform .5s var(--spring),opacity .25s var(--ease);-webkit-tap-highlight-color:transparent}
+button:active{transition-duration:.12s,.12s}
 input,select{font:inherit;color:var(--label)}
 
 /* ───── vetro ───── */
-.group,.hero,.saldo,.pillbtn,#tabs .in,#sheet{
+.group,.hero,.saldo,.pillbtn,#tabs .in,#sheet,#toast .tt{
   position:relative;background:var(--glass);
   -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
   box-shadow:var(--shadow),inset 0 1px 0 var(--rim),inset 0 0 0 .5px var(--rim2);
 }
-.group::after,.hero::after,#tabs .in::after,#sheet::after,.saldo::after,.pillbtn::after{
+.group::after,.hero::after,#tabs .in::after,#sheet::after,.saldo::after,.pillbtn::after,#toast .tt::after{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:.75;
   background:linear-gradient(140deg,var(--rim) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,var(--rim) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
@@ -115,8 +119,8 @@ main{
   max-width:560px;margin:0 auto;
   padding:calc(48px + env(safe-area-inset-top)) 16px calc(66px + env(safe-area-inset-bottom) + 44px);
 }
-@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-#view.anim :is(.large,.subtitle,.daytype,.hero,.group,.cap,.foot,.mnav,.tb){animation:rise .65s var(--ease) both;animation-delay:calc(var(--n,0) * 45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#view.anim :is(.large,.subtitle,.daytype,.hero,.group,.cap,.foot,.mnav,.tb){animation:rise .6s var(--ease) both;animation-delay:calc(var(--n,0) * 38ms)}
 .large{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.37px;margin:4px 0 2px}
 .subtitle{font-size:15px;color:var(--label2);margin:0 0 16px}
 .cap{font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--label2);margin:24px 16px 6px;display:flex;justify-content:space-between}
@@ -141,26 +145,29 @@ main{
 .pillbtn:active{transform:scale(.92)}
 .tb{display:flex;gap:8px;margin:2px 0 4px;flex-wrap:wrap}
 
-/* pulsante principale */
+/* pulsante principale: stile iOS, pieno e piatto */
 .btn{
-  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:68px;
-  border-radius:999px;color:#fff;text-align:left;
-  background:linear-gradient(180deg,#52acff 0%,#0a7aff 52%,#0a62e0 100%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -3px 8px rgba(0,40,130,.28),0 16px 34px rgba(0,100,255,.4);
+  position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 20px;
+  border-radius:999px;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.2px;text-align:center;
+  background:var(--blue);box-shadow:0 6px 18px rgba(0,122,255,.26);
 }
-.btn::before{content:"";position:absolute;left:7%;right:7%;top:3px;height:48%;border-radius:999px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
-.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;pointer-events:none;transform:skewX(-20deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 4.5s ease-in-out 1.2s infinite}
-@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
-.btn:active{transform:scale(.95);filter:brightness(.95)}
-.btn .gi{width:30px;height:30px;flex:none}
-.btn .gi svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.btn .gt{display:flex;flex-direction:column;line-height:1.2;position:relative}
-.btn .gt b{font-size:19px;font-weight:700}
-.btn .gt small{font-size:13px;opacity:.85;font-weight:500}
-.btn[disabled]{opacity:.4;pointer-events:none}
-.btn.plain{justify-content:center;text-align:center;font-weight:700;font-size:17px}
+.btn:active{transform:scale(.97);opacity:.82}
+.btn .gi{width:22px;height:22px;flex:none;display:flex}
+.btn .gi svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn[disabled]{opacity:.35;pointer-events:none;box-shadow:none}
+.btn.plain{margin-top:0}
+.hint b{font-weight:600;color:var(--label)}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 14px;border-radius:999px;font-size:15px;font-weight:500;color:var(--blue);background:var(--tint)}
+.linkbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.linkbtn:active{transform:scale(.95);opacity:.7}
+.pillbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:4px}
+
+/* avviso con Annulla */
+#toast{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:35;display:flex;justify-content:center;pointer-events:none}
+#toast .tt{pointer-events:auto;background:var(--sheetbg);box-shadow:inset 0 0 0 40px var(--sheetbg),var(--shadow),inset 0 1px 0 var(--rim);display:flex;align-items:center;gap:14px;padding:11px 12px 11px 20px;border-radius:999px;font-size:15px;font-weight:500;
+  opacity:0;transform:translateY(16px) scale(.96);transition:opacity .3s var(--ease),transform .5s var(--spring)}
+#toast.on .tt{opacity:1;transform:none}
+#toast button{color:var(--blue);font-weight:700;padding:4px 10px;border-radius:999px}
 
 /* controlli */
 input[type=time],input[type=date]{
@@ -204,22 +211,22 @@ select.dsel{
 .sw:active{transform:none}
 
 /* apertura morbida delle righe aggiuntive */
-.collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--ease)}
+.collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
 .collapse.open{grid-template-rows:1fr}
-.collapse>div{overflow:hidden;min-height:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .55s}
-.collapse.open>div{opacity:1;visibility:visible;transition:opacity .4s .12s,visibility 0s}
+.collapse>div{overflow:hidden;min-height:0;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .5s}
+.collapse.open>div{opacity:1;visibility:visible;transition:opacity .4s .1s,visibility 0s}
 
 /* oggi */
 .hero{border-radius:34px;padding:22px 16px 20px;text-align:center;margin:14px 0 0;overflow:hidden}
-.hero.enter{animation:pop .75s var(--spring) both}
-@keyframes pop{0%{opacity:0;transform:scale(.9) translateY(14px)}100%{opacity:1;transform:none}}
+.hero.enter{animation:pop .7s var(--ease) both}
+@keyframes pop{0%{opacity:0;transform:scale(.94) translateY(12px)}100%{opacity:1;transform:none}}
 .hero .k{font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--label2)}
 .hero .clock{font-size:64px;line-height:1.05;font-weight:700;letter-spacing:-1.5px;margin:2px 0 18px}
 .hero .hs{font-size:13px;color:var(--label2);margin-top:14px}
 .hero .meta{font-size:13px;color:var(--label2);margin-top:12px}
 .ringbox{position:relative;width:250px;height:250px;margin:0 auto}
 .ringbox svg{width:250px;height:250px;transform:rotate(-90deg);filter:drop-shadow(0 6px 16px rgba(0,122,255,.3))}
-#ringp{transition:stroke-dashoffset 1.1s var(--ease)}
+#ringp{transition:stroke-dashoffset 1.2s var(--ease)}
 .ringbox .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ringbox .big{font-size:60px;line-height:1.05;font-weight:700;letter-spacing:-1px}
 .ringbox .s{font-size:15px;color:var(--blue);font-weight:600;margin-top:2px}
@@ -227,7 +234,7 @@ select.dsel{
 /* storico */
 .swipe{position:relative;overflow:hidden}
 .swipe + .swipe{border-top:.5px solid var(--sep)}
-.swipe-track{display:flex;width:100%;transition:transform .45s var(--spring)}
+.swipe-track{display:flex;width:100%;transition:transform .5s var(--spring)}
 .swipe.open .swipe-track{transform:translateX(-88px)}
 .swipe.drag .swipe-track{transition:none}
 .swipe-del{flex:0 0 88px;background:var(--swipe);color:#fff;font-weight:600;text-align:center}
@@ -268,13 +275,13 @@ select.dsel{
 .chart svg{display:block;width:100%;height:auto}
 
 /* fogli che salgono dal basso */
-#scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .4s;
+#scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .45s var(--ease);
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #scrim.on{opacity:1;pointer-events:auto}
 #sheet{
   position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:50;margin:0 auto;max-width:584px;
   max-height:88vh;max-height:88dvh;border-radius:36px;background:var(--sheetbg);display:flex;flex-direction:column;
-  transform:translateY(130%);transition:transform .6s var(--soft);
+  transform:translateY(130%);transition:transform .55s var(--ease);
   -webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);
 }
 #sheet.on{transform:none}
@@ -301,6 +308,8 @@ select.dsel{
 .tab:active{transform:scale(.9)}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
+.lens,.seg .th,.sw::after,#sheet,.swipe-track{will-change:transform}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
@@ -315,6 +324,7 @@ select.dsel{
   <button class="tab" data-act="tab" data-v="riepilogo"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Riepilogo</button>
   <button class="tab" data-act="tab" data-v="impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Impostazioni</button>
 </div></nav>
+<div id="toast"><div class="tt"><span id="toastMsg"></span><button id="toastUndo" data-act="undo">Annulla</button></div></div>
 <div id="scrim" data-act="close"></div>
 <div id="sheet" role="dialog" aria-modal="true"></div>
 
@@ -334,6 +344,7 @@ const TYPES = [
   { id: 'festivo',  label: 'Festivo',  name: 'Festivo' }
 ];
 const TNAME = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+const ICON_RESET = '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.7L3 8"/><path d="M3 3v5h5"/></svg>';
 const ICON_IN = '<svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 4h3a3 3 0 013 3v10a3 3 0 01-3 3h-3"/></svg>';
 
 let state = load();
@@ -466,9 +477,10 @@ function heroHTML(i, still) {
 
   if (i.in == null) {
     const pe = fromMin(now + i.expected + i.brk);
-    return `<div id="hero" class="${cl}"><div class="k">Adesso</div><div class="clock">${fromMin(now)}</div>
-      <button class="btn" data-act="now" data-f="in"><span class="gi">${ICON_IN}</span><span class="gt"><b>Ingresso adesso</b><small>Uscirai alle ${pe}</small></span></button>
-      <div class="hs">Oppure imposta l’orario qui sotto.</div></div>`;
+    return `<div id="hero" data-key="hp" class="${cl}"><div class="k">Adesso</div><div class="clock">${fromMin(now)}</div>
+      <button class="btn" data-act="now" data-f="in"><span class="gi">${ICON_IN}</span>Ingresso adesso</button>
+      <div class="hs hint">Uscirai alle <b>${pe}</b></div>
+      <div class="hs" style="margin-top:4px">Oppure imposta l’orario qui sotto.</div></div>`;
   }
 
   const exit = i.exit;
@@ -481,12 +493,13 @@ function heroHTML(i, still) {
   } else { prog = Math.min(1, Math.max(0, (now - i.in) / (exit - i.in))); k = 'Uscita'; big = fromMin(exit); s = `mancano ${fdur(exit - now)}`; }
 
   const R = 105, C = 2 * Math.PI * R, off = C * (1 - prog);
-  return `<div id="hero" class="${cl}"><div class="ringbox">
+  return `<div id="hero" data-key="hr" class="${cl}"><div class="ringbox">
     <svg viewBox="0 0 250 250"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#007aff"/></linearGradient></defs>
     <circle cx="125" cy="125" r="${R}" fill="none" stroke="var(--fill)" stroke-width="15"/>
     <circle id="ringp" cx="125" cy="125" r="${R}" fill="none" stroke="url(#rg)" stroke-width="15" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" style="stroke-dashoffset:${(enter ? C : off).toFixed(1)}" data-t="${off.toFixed(1)}"/></svg>
     <div class="mid"><div class="k">${k}</div><div class="big">${big}</div><div class="s">${s}</div></div></div>
-    <div class="meta">Ingresso ${fromMin(i.in)} · ${fdur(i.expected)} + pausa ${fdur(i.brk)}</div>${extra}</div>`;
+    <div class="meta">Ingresso ${fromMin(i.in)} · ${fdur(i.expected)} + pausa ${fdur(i.brk)}</div>${extra}
+    <div><button class="linkbtn" data-act="resetin">${ICON_RESET}Azzera ingresso</button></div></div>`;
 }
 function playRing() {
   const r = $('#ringp');
@@ -515,7 +528,7 @@ function dayForm(k, o = {}) {
     const outVal = manual ? fromMin(i.manualOut) : (i.exit != null ? fromMin(i.exit) : '');
     const outNote = manual ? 'Impostata a mano' : 'Automatica';
     h += `<div class="group">
-      <div class="row"><span class="lbl">Ingresso</span><span class="ctl"><input type="time" data-f="in" value="${i.raw.in || ''}"><button class="pillbtn" data-act="now" data-f="in">Ora</button></span></div>
+      <div class="row"><span class="lbl">Ingresso</span><span class="ctl"><input type="time" data-f="in" value="${i.raw.in || ''}">${i.raw.in ? `<button class="pillbtn" data-act="resetin">${ICON_RESET}Azzera</button>` : '<button class="pillbtn" data-act="now" data-f="in">Ora</button>'}</span></div>
       <div class="row"><span class="lbl"><span class="nw">Uscita effettiva</span><br><span class="u">${outNote}</span></span><span class="ctl"><input type="time" data-f="out" class="${manual ? '' : 'auto'}" value="${outVal}">${manual ? '<button class="pillbtn" data-act="autoout">Auto</button>' : '<button class="pillbtn" data-act="now" data-f="out">Ora</button>'}</span></div>
       ${!o.today ? `<div class="row"><span class="lbl">Uscita prevista</span><b>${i.exit != null ? fromMin(i.exit) : '—'}</b></div>` : ''}
       ${i.type === 'permesso' ? `<div class="row"><span class="lbl">Permesso</span>${dur('perm', i.perm)}</div>` : ''}
@@ -724,15 +737,16 @@ function sheetPeriod() {
     <div class="foot" style="margin-bottom:18px">${msg}</div>
     <button class="btn plain" data-act="psave" ${list.length ? '' : 'disabled'}>Salva periodo</button>` };
 }
-function renderSheet() {
+function renderSheet(fresh) {
   const s = ui.sheet; if (!s) return;
   const sh = $('#sheet'), keep = $('#shBody') ? $('#shBody').scrollTop : 0;
   const r = s.mode === 'day' ? sheetDay(s) : sheetPeriod();
-  sh.innerHTML = `<div class="sh-head"><div class="grab"></div><div class="sh-row" style="position:relative"><span class="t">${r.title}</span><button class="done" data-act="close">Fine</button></div></div><div id="shBody">${r.body}</div>`;
-  if (keep) $('#shBody').scrollTop = keep;
+  const html = `<div class="sh-head"><div class="grab"></div><div class="sh-row" style="position:relative"><span class="t">${r.title}</span><button class="done" data-act="close">Fine</button></div></div><div id="shBody" data-key="b">${r.body}</div>`;
+  if (fresh || !sh.firstElementChild) sh.innerHTML = html; else morphInto(sh, html);
+  if (keep && fresh) $('#shBody').scrollTop = keep;
 }
 function showSheet() {
-  renderSheet();
+  renderSheet(true);
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => requestAnimationFrame(() => { $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); }));
 }
@@ -746,6 +760,55 @@ function closeSheet() {
 }
 function openDay(k, isNew) { ui.sheet = { mode: 'day', k, isNew: !!isNew, confirm: false }; showSheet(); }
 function openPeriod() { const t = todayKey(); ui.period = { type: 'ferie', from: t, to: t }; ui.sheet = { mode: 'period' }; showSheet(); }
+
+/* ───────── aggiornamento morbido del DOM ─────────
+   Invece di ricreare le schermate, gli elementi esistenti vengono aggiornati sul posto:
+   così le transizioni (lente, interruttore, anello, righe) scorrono senza scatti. */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const keyOf = n => n.nodeType === 1 ? (n.getAttribute('data-key') || n.getAttribute('data-k') || '') : '';
+function appear(el) {
+  if (REDUCED || el.nodeType !== 1 || !el.animate) return;
+  el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' });
+}
+function morphNode(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of b.attributes) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  morphKids(a, b);
+  if ((a.tagName === 'INPUT' || a.tagName === 'SELECT') && document.activeElement !== a) a.value = a.tagName === 'INPUT' ? (b.getAttribute('value') || '') : b.value;
+}
+function morphKids(a, b) {
+  const nw = [...b.childNodes], keep = new Set(), byKey = new Map();
+  for (const o of a.childNodes) { const k = keyOf(o); if (k && !byKey.has(k)) byKey.set(k, o); }
+  nw.forEach((nc, i) => {
+    const k = keyOf(nc), cur = a.childNodes[i];
+    let m = null;
+    if (k) { m = byKey.get(k); if (m && keep.has(m)) m = null; }
+    else if (cur && !keep.has(cur) && !keyOf(cur) && cur.nodeName === nc.nodeName) m = cur;
+    if (m) {
+      keep.add(m);
+      if (a.childNodes[i] !== m) a.insertBefore(m, a.childNodes[i] || null);
+      morphNode(m, nc);
+    } else {
+      const n = document.importNode(nc, true);
+      keep.add(n); a.insertBefore(n, a.childNodes[i] || null); appear(n);
+    }
+  });
+  [...a.childNodes].forEach(o => { if (!keep.has(o)) a.removeChild(o); });
+}
+function morphInto(el, html) {
+  const t = document.createElement('template'); t.innerHTML = html;
+  morphKids(el, t.content);
+}
+
+let toastTimer = null, undoFn = null;
+function showToast(msg, undo) {
+  undoFn = undo;
+  $('#toastMsg').textContent = msg;
+  $('#toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000);
+}
+function hideToast() { $('#toast').classList.remove('on'); undoFn = null; }
 
 /* ───────── rendering ───────── */
 const VIEWS = { oggi: viewOggi, storico: viewStorico, riepilogo: viewRiepilogo, impostazioni: viewImpostazioni };
@@ -764,10 +827,14 @@ function stagger() {
 }
 function renderView(animate) {
   const v = $('#view'), y = window.scrollY;
-  v.classList.remove('anim');
-  v.innerHTML = VIEWS[ui.tab]();
-  if (animate) stagger();
-  window.scrollTo(0, y);
+  if (animate) {
+    v.classList.remove('anim');
+    v.innerHTML = VIEWS[ui.tab]();
+    stagger();
+    window.scrollTo(0, y);
+  } else {
+    morphInto(v, VIEWS[ui.tab]());
+  }
   playRing();
 }
 function refresh() { renderNav(); renderView(false); if (ui.sheet) renderSheet(); }
@@ -812,6 +879,14 @@ function act(t) {
     case 'type': update(k, { type: v }); break;
     case 'now': update(k, { [f]: fromMin(nowMin()) }); break;
     case 'autoout': update(k, { out: undefined }); break;
+    case 'resetin': {
+      const prev = state.days[k] ? { ...state.days[k] } : undefined;
+      ui.heroMode = null;
+      update(k, { in: undefined, out: undefined, ot: undefined });
+      showToast('Ingresso azzerato', () => { if (prev) state.days[k] = prev; else delete state.days[k]; ui.heroMode = null; save(); refresh(); });
+      break;
+    }
+    case 'undo': { const f = undoFn; hideToast(); if (f) f(); break; }
     case 'sign': {
       const s = +v; ui.signs[k] = s; const i = info(k);
       if (i.raw.ot) update(k, { ot: s * Math.abs(i.raw.ot) }); else refresh();
@@ -840,22 +915,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t) { closeSwipe(); return; }
   if (justSwiped) return;
-  const sg = t.closest('.seg');
-  if (sg) {
-    if (t.classList.contains('on')) return;
-    // la lente di vetro scivola sul nuovo segmento, poi si aggiorna il contenuto
-    sg.style.setProperty('--i', [...sg.querySelectorAll('button')].indexOf(t));
-    sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
-    setTimeout(() => act(t), 260);
-  } else if (t.classList.contains('sw')) {
-    // l'interruttore scatta e le righe si aprono con animazione, poi si salva
-    const on = t.classList.toggle('on');
-    t.setAttribute('aria-checked', on);
-    const kEl = t.closest('[data-k]'), k = kEl && kEl.dataset.k;
-    const c = t.closest('.group').querySelector('.collapse');
-    if (c) c.classList.toggle('open', on);
+  if (t.closest('.seg') && t.classList.contains('on')) return;
+  if (t.classList.contains('sw')) {
+    // l'interruttore scatta subito: la manopola scorre e le righe si aprono mentre i dati si aggiornano
+    const kEl = t.closest('[data-k]'), k = kEl && kEl.dataset.k, on = !t.classList.contains('on');
     if (k) ui.custom[k] = on;
-    setTimeout(() => { if (!on && k) update(k, { work: undefined, brk: undefined }); else refresh(); }, 520);
+    if (!on && k) update(k, { work: undefined, brk: undefined }); else refresh();
   } else act(t);
 });
 document.addEventListener('change', e => {
@@ -935,13 +1000,13 @@ function tick() {
       const i = info(todayKey());
       if (i.usesTimes) {
         const html = heroHTML(i, true);
-        const tmp = document.createElement('div'); tmp.innerHTML = html;
-        const nh = tmp.firstElementChild;
-        if (nh && nh.innerHTML !== h.innerHTML) {
-          if (nh.querySelector('#ringp')) { const r = nh.querySelector('#ringp'); r.style.strokeDashoffset = r.dataset.t; }
-          h.replaceWith(nh);
+        const t = document.createElement('template'); t.innerHTML = html;
+        const nh = t.content.firstElementChild;
+        if (nh && nh.outerHTML !== h.outerHTML) {
+          if (nh.getAttribute('data-key') === h.getAttribute('data-key')) morphNode(h, nh);
+          else h.replaceWith(document.importNode(nh, true));
           // l'uscita automatica scatta quando l'orario previsto passa: allinea anche i campi
-          if (i.outAuto && $('.dayform')) { const df = $('.dayform'); df.innerHTML = dayForm(df.dataset.k, { today: true }); }
+          if (i.outAuto && $('.dayform')) { const df = $('.dayform'); morphInto(df, dayForm(df.dataset.k, { today: true })); }
         }
       }
     }
