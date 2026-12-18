@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Le mie ore">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Le mie ore</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#ffffff; --label:#000000;
+  --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.16); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.24);
+  --blue:#007aff; --green:#34c759; --red:#ff3b30; --tint:rgba(0,122,255,.10);
+  --bar:rgba(249,249,249,.78); --seg:rgba(118,118,128,.12); --thumb:#ffffff;
+  --scrim:rgba(0,0,0,.35); --swipe:#8e8e93;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --bg:#000000; --card:#1c1c1e; --label:#ffffff;
+    --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.55); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.4);
+    --blue:#0a84ff; --green:#30d158; --red:#ff453a; --tint:rgba(10,132,255,.2);
+    --bar:rgba(29,29,30,.78); --seg:rgba(118,118,128,.24); --thumb:#636366;
+    --scrim:rgba(0,0,0,.55); --swipe:#636366;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --card:#1c1c1e; --label:#ffffff;
+  --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.55); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.4);
+  --blue:#0a84ff; --green:#30d158; --red:#ff453a; --tint:rgba(10,132,255,.2);
+  --bar:rgba(29,29,30,.78); --seg:rgba(118,118,128,.24); --thumb:#636366;
+  --scrim:rgba(0,0,0,.55); --swipe:#636366;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--label);
+  font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;touch-action:manipulation;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+input,select{font:inherit;color:var(--label)}
+
+/* barra superiore */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;
+  display:flex;align-items:center;justify-content:flex-end;
+  transition:background .2s,box-shadow .2s;
+}
+#nav.solid{
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 .5px 0 var(--sep);
+}
+#navTitle{
+  position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;
+  font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+#nav.solid #navTitle{opacity:1}
+.saldo{
+  position:relative;z-index:1;font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;
+  background:var(--fill);color:var(--label2);white-space:nowrap;
+}
+.saldo.pos{color:var(--green)} .saldo.neg{color:var(--red)}
+
+main{
+  max-width:560px;margin:0 auto;
+  padding:calc(44px + env(safe-area-inset-top)) 16px calc(49px + env(safe-area-inset-bottom) + 32px);
+  animation:fade .25s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.large{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.37px;margin:4px 0 2px}
+.subtitle{font-size:15px;color:var(--label2);margin:0 0 16px}
+.cap{font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--label2);margin:24px 16px 6px;display:flex;justify-content:space-between}
+.foot{font-size:13px;color:var(--label2);margin:6px 16px 0}
+
+/* schede raggruppate */
+.group{background:var(--card);border-radius:20px;overflow:hidden;margin:14px 0 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 16px;position:relative;width:100%}
+.row + .row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row .lbl{flex:1;min-width:0}
+.row.full{justify-content:center;font-weight:500}
+.row.note{display:block;padding:14px 16px;font-size:15px;color:var(--label2)}
+.row.note b{color:var(--label);font-weight:600}
+.ctl{display:flex;align-items:center;gap:8px}
+.u{color:var(--label2);font-size:15px}
+.link{color:var(--blue)}
+.pillbtn{background:var(--fill);border-radius:999px;padding:6px 13px;font-size:15px;font-weight:500;color:var(--blue);white-space:nowrap}
+.tb{display:flex;gap:8px;margin:2px 0 4px}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;font-weight:600;text-align:center;border-radius:14px;padding:15px 16px}
+.btn[disabled]{opacity:.4}
+
+/* controlli */
+input[type=time],input[type=date]{
+  -webkit-appearance:none;appearance:none;background:var(--fill);border:0;border-radius:8px;
+  padding:6px 10px;min-height:34px;min-width:92px;text-align:center;
+}
+select.dsel{
+  -webkit-appearance:none;appearance:none;background:var(--fill);border:0;border-radius:8px;
+  padding:6px 8px;min-height:34px;min-width:52px;text-align:center;text-align-last:center;
+}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--seg);border-radius:10px;padding:2px}
+.seg .th{
+  position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n));border-radius:8px;background:var(--thumb);
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);
+  transform:translateX(calc(var(--i) * 100%));transition:transform .25s cubic-bezier(.3,.7,.3,1);
+}
+.seg button{position:relative;z-index:1;text-align:center;font-size:12.5px;font-weight:500;padding:7px 1px;border-radius:8px;white-space:nowrap}
+.seg button.on{font-weight:600}
+.seg.mini{width:76px}
+.seg.mini button{font-size:17px;padding:4px 0}
+.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill2);transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:var(--blue)} .sw.on::after{transform:translateX(20px)}
+.daytype{margin:2px 0 14px}
+
+/* oggi: anello */
+.hero{background:var(--card);border-radius:24px;padding:20px 16px 18px;text-align:center;margin:14px 0 0}
+.ringbox{position:relative;width:248px;height:248px;margin:0 auto}
+.ringbox svg{width:248px;height:248px;transform:rotate(-90deg)}
+.ringbox .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringbox .k{font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--label2)}
+.ringbox .big{font-size:60px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+.ringbox .s{font-size:15px;color:var(--blue);font-weight:500;margin-top:2px}
+.hero .meta{font-size:13px;color:var(--label2);margin-top:12px}
+.hero .q{font-size:22px;font-weight:700;margin:6px 0 16px}
+.hero .hs{font-size:13px;color:var(--label2);margin-top:12px}
+
+/* storico */
+.swipe{position:relative;overflow:hidden}
+.swipe + .swipe{border-top:.5px solid var(--sep)}
+.swipe-del{position:absolute;top:0;right:0;bottom:0;width:88px;background:var(--swipe);color:#fff;font-weight:600;text-align:center}
+.row-main{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:var(--card);
+  transition:transform .25s cubic-bezier(.3,.7,.3,1);
+}
+.swipe.open .row-main{transform:translateX(-88px)}
+.swipe.drag .row-main{transition:none}
+.swipe.miss .row-main{background:linear-gradient(var(--tint),var(--tint)),var(--card)}
+.dt{width:38px;text-align:center;flex:none}
+.dt .w{display:block;font-size:12px;text-transform:uppercase;color:var(--label2);letter-spacing:.3px}
+.dt .n{display:block;font-size:24px;font-weight:600;line-height:1.1}
+.rm{flex:1;min-width:0}
+.rm .t{font-weight:600}
+.rm .t i{font-style:normal;font-weight:500;font-size:12px;color:var(--blue);background:var(--tint);border-radius:6px;padding:1px 6px;margin-left:6px}
+.rm .d{font-size:14px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swipe.miss .rm .d{color:var(--blue);font-weight:500}
+.bd{font-weight:600;font-size:16px;color:var(--label2);flex:none}
+.bd.pos{color:var(--green)} .bd.neg{color:var(--red)}
+.empty{padding:28px 16px;text-align:center;color:var(--label2);font-size:15px}
+
+/* riepilogo */
+.big-saldo{text-align:center;padding:22px 16px}
+.big-saldo .k{font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--label2);font-weight:600}
+.big-saldo .v{font-size:52px;font-weight:700;letter-spacing:-1px;line-height:1.1;margin-top:2px}
+.big-saldo .v.pos{color:var(--green)} .big-saldo .v.neg{color:var(--red)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin:18px 0 0}
+.mnav .ttl{font-size:17px;font-weight:600}
+.mnav button{width:40px;height:34px;border-radius:10px;background:var(--fill);color:var(--blue);font-size:20px;text-align:center;line-height:34px}
+.tbl{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;font-size:14px}
+.tbl>div{padding:11px 0;border-top:.5px solid var(--sep);display:flex;align-items:center}
+.tbl>div:nth-child(4n+1){padding-left:16px;font-size:15px}
+.tbl>div:nth-child(4n){padding-right:16px}
+.tbl>div:not(:nth-child(4n+1)){justify-content:flex-end;padding-right:6px;font-weight:600}
+.tbl>div:nth-child(4n){padding-right:16px}
+.tbl .h{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--label2);font-weight:600}
+.tbl .pos{color:var(--green)} .tbl .neg{color:var(--red)}
+.chart{padding:14px 12px 10px}
+.chart h3{margin:0 4px 6px;font-size:15px;font-weight:600}
+.chart svg{display:block;width:100%;height:auto}
+
+/* fogli dal basso */
+#scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0 auto;max-width:600px;max-height:92vh;max-height:92dvh;
+  background:var(--bg);border-radius:24px 24px 0 0;display:flex;flex-direction:column;
+  transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.72,0,1);
+  padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 40px rgba(0,0,0,.18);
+}
+#sheet.on{transform:none}
+.sh-head{padding:8px 16px 6px;touch-action:none;flex:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 10px}
+.sh-row{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+.sh-row .t{font-weight:600;position:absolute;left:60px;right:60px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-row .done{font-weight:600;color:var(--blue);margin-left:auto;position:relative;z-index:1}
+#shBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 28px}
+
+/* barra delle schede */
+#tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom);
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 -.5px 0 var(--sep);
+}
+#tabs .in{display:flex;max-width:560px;margin:0 auto;height:49px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;color:var(--label2);text-align:center}
+.tab.on{color:var(--blue)}
+.tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header id="nav"><span id="navTitle"></span><button id="saldoPill" class="saldo" data-act="tab" data-v="riepilogo"></button></header>
+<main id="view"></main>
+<nav id="tabs"><div class="in">
+  <button class="tab" data-act="tab" data-v="oggi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
+  <button class="tab" data-act="tab" data-v="storico"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6"/><circle cx="4.5" cy="12" r=".6"/><circle cx="4.5" cy="18" r=".6"/></svg>Storico</button>
+  <button class="tab" data-act="tab" data-v="riepilogo"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Riepilogo</button>
+  <button class="tab" data-act="tab" data-v="impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Impostazioni</button>
+</div></nav>
+<div id="scrim" data-act="close"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ───────── dati ───────── */
+const KEY = 'le-mie-ore-v1';
+const DEF = { workMin: 480, breakMin: 45, theme: 'auto' };
+const TYPES = [
+  { id: 'normale',  label: 'Normale',  name: 'Normale' },
+  { id: 'smart',    label: 'Smart',    name: 'Smart working' },
+  { id: 'permesso', label: 'Permesso', name: 'Permesso' },
+  { id: 'ferie',    label: 'Ferie',    name: 'Ferie' },
+  { id: 'malattia', label: 'Malattia', name: 'Malattia' },
+  { id: 'festivo',  label: 'Festivo',  name: 'Festivo' }
+];
+const TNAME = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+
+let state = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const s = JSON.parse(raw); return { settings: { ...DEF, ...(s.settings || {}) }, days: s.days || {} }; }
+  } catch (e) {}
+  return { settings: { ...DEF }, days: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+/* ───────── utilità ───────── */
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const toMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fromMin = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const todayKey = () => ymd(new Date());
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtDay = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtDayY = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fmtMonth = new Intl.DateTimeFormat('it-IT', { month: 'long' });
+const fmtWd = new Intl.DateTimeFormat('it-IT', { weekday: 'short' });
+const monthName = (y, m) => cap(fmtMonth.format(new Date(y, m, 1)));
+function fdur(m, signed) {
+  const a = Math.abs(Math.round(m)), h = Math.floor(a / 60), mm = a % 60;
+  const s = h && mm ? `${h}h ${mm}m` : h ? `${h}h` : `${mm}m`;
+  return signed ? (a === 0 ? '' : m < 0 ? '−' : '+') + s : s;
+}
+const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+
+/* ───────── festività italiane ───────── */
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+    f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+    i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31),
+    da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+const holCache = {};
+function holidays(y) {
+  if (!holCache[y]) {
+    const s = new Set(['01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26'].map(x => `${y}-${x}`));
+    const e = easter(y); s.add(ymd(e));
+    const pm = new Date(e); pm.setDate(pm.getDate() + 1); s.add(ymd(pm));
+    holCache[y] = s;
+  }
+  return holCache[y];
+}
+const isHoliday = d => holidays(d.getFullYear()).has(ymd(d));
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const isWorkday = d => !isWeekend(d) && !isHoliday(d);
+const defType = k => isHoliday(parse(k)) ? 'festivo' : 'normale';
+
+/* ───────── calcolo di un giorno ───────── */
+function info(k) {
+  const e = state.days[k];
+  const raw = e || {};
+  const type = e ? (e.type || 'normale') : defType(k);
+  const usesTimes = type === 'normale' || type === 'permesso';
+  const hasOT = usesTimes || type === 'smart';
+  const work = raw.work != null ? raw.work : state.settings.workMin;
+  const brk = raw.brk != null ? raw.brk : state.settings.breakMin;
+  const perm = type === 'permesso' ? (raw.perm || 0) : 0;
+  const expected = Math.max(0, work - perm);
+  const tin = usesTimes ? toMin(raw.in) : null;
+  const tout = usesTimes ? toMin(raw.out) : null;
+  return {
+    k, type, stored: !!e, raw, usesTimes, hasOT, work, brk, perm, expected,
+    in: tin, out: tout, exit: tin != null ? tin + expected + brk : null,
+    ot: hasOT ? (raw.ot || 0) : 0
+  };
+}
+const isBlank = e => !e.in && !e.out && !e.ot && !e.perm && e.work == null && e.brk == null;
+const balanceOf = i => i.ot - i.perm;
+function totalSaldo(pred) {
+  let s = 0;
+  for (const k in state.days) if (!pred || pred(k)) s += balanceOf(info(k));
+  return s;
+}
+
+/* ───────── stato dell'interfaccia ───────── */
+const now0 = new Date();
+const ui = { tab: 'oggi', rm: { y: now0.getFullYear(), m: now0.getMonth() }, sheet: null, signs: {}, custom: {}, period: null, today: todayKey() };
+const TITLES = { oggi: 'Oggi', storico: 'Storico', riepilogo: 'Riepilogo', impostazioni: 'Impostazioni' };
+
+function applyTheme() {
+  const t = state.settings.theme;
+  if (t === 'light') document.documentElement.dataset.theme = 'light';
+  else if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+}
+
+/* ───────── componenti ───────── */
+function seg(items, sel, act, extra = '') {
+  const i = Math.max(0, items.findIndex(x => x.id === sel));
+  return `<div class="seg ${extra}" style="--n:${items.length};--i:${i}"><span class="th"></span>${items.map(x =>
+    `<button class="${x.id === sel ? 'on' : ''}" data-act="${act}" data-v="${x.id}">${x.label}</button>`).join('')}</div>`;
+}
+function dur(name, min, maxH = 12) {
+  const h = Math.floor(min / 60), m = min % 60;
+  maxH = Math.max(maxH, h);
+  let ho = '', mo = '';
+  for (let i = 0; i <= maxH; i++) ho += `<option value="${i}"${i === h ? ' selected' : ''}>${i}</option>`;
+  for (let i = 0; i < 60; i++) mo += `<option value="${i}"${i === m ? ' selected' : ''}>${i}</option>`;
+  return `<span class="dur ctl" data-dur="${name}"><select class="dsel" aria-label="ore">${ho}</select><span class="u">h</span><select class="dsel" aria-label="minuti">${mo}</select><span class="u">min</span></span>`;
+}
+const toggle = on => `<button class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-act="custom"></button>`;
+
+/* ───────── modulo di un giorno (Oggi e foglio) ───────── */
+function heroHTML(i) {
+  if (i.in == null) {
+    return `<div id="hero" class="hero"><div class="q">Che ora sei entrato?</div>
+      <button class="btn" data-act="now" data-f="in">Ingresso adesso</button>
+      <div class="hs">Oppure imposta l’orario qui sotto.</div></div>`;
+  }
+  const now = nowMin(), exit = i.exit;
+  let prog, k, big, s;
+  if (i.out != null) { prog = 1; k = 'Uscito alle'; big = fromMin(i.out); s = `Uscita prevista ${fromMin(exit)}`; }
+  else if (now >= exit) { prog = 1; k = 'Puoi uscire'; big = fromMin(exit); s = now - exit < 1 ? 'Orario raggiunto ora' : `Orario raggiunto da ${fdur(now - exit)}`; }
+  else { prog = Math.min(1, Math.max(0, (now - i.in) / (exit - i.in))); k = 'Uscita'; big = fromMin(exit); s = `mancano ${fdur(exit - now)}`; }
+  const R = 104, C = 2 * Math.PI * R;
+  return `<div id="hero" class="hero"><div class="ringbox">
+    <svg viewBox="0 0 248 248"><circle cx="124" cy="124" r="${R}" fill="none" stroke="var(--fill)" stroke-width="14"/>
+    <circle cx="124" cy="124" r="${R}" fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - prog)).toFixed(1)}" style="transition:stroke-dashoffset .6s ease"/></svg>
+    <div class="mid"><div class="k">${k}</div><div class="big">${big}</div><div class="s">${s}</div></div></div>
+    <div class="meta">Ingresso ${fromMin(i.in)} · ${fdur(i.expected)} + pausa ${fdur(i.brk)}</div></div>`;
+}
+
+function noteHTML(i) {
+  let t;
+  if (i.type === 'smart') t = `<b>Smart working.</b> Nessuna timbratura richiesta: il giorno conta come ${fdur(i.work)} lavorate e il saldo ore non cambia.`;
+  else if (i.type === 'ferie') t = `<b>Ferie.</b> Nessun calcolo, il giorno non entra nel saldo ore. Per più giorni usa Periodo nello Storico.`;
+  else if (i.type === 'malattia') t = `<b>Malattia.</b> Nessun calcolo. Per più giorni usa Periodo nello Storico.`;
+  else t = `<b>${isHoliday(parse(i.k)) ? 'Festività' : 'Giorno festivo'}.</b> Nessun calcolo.`;
+  return `<div class="group"><div class="row note">${t}</div></div>`;
+}
+
+function dayForm(k, o = {}) {
+  const i = info(k);
+  let h = `<div class="daytype">${seg(TYPES.map(t => ({ id: t.id, label: t.label })), i.type, 'type')}</div>`;
+  if (o.today && i.usesTimes) h += heroHTML(i);
+  if (!i.usesTimes) h += noteHTML(i);
+
+  if (i.usesTimes) {
+    h += `<div class="group">
+      <div class="row"><span class="lbl">Ingresso</span><span class="ctl"><input type="time" data-f="in" value="${i.raw.in || ''}"><button class="pillbtn" data-act="now" data-f="in">Ora</button></span></div>
+      <div class="row"><span class="lbl">Uscita effettiva</span><span class="ctl"><input type="time" data-f="out" value="${i.raw.out || ''}"><button class="pillbtn" data-act="now" data-f="out">Ora</button></span></div>
+      ${!o.today ? `<div class="row"><span class="lbl">Uscita prevista</span><b>${i.exit != null ? fromMin(i.exit) : '—'}</b></div>` : ''}
+      ${i.type === 'permesso' ? `<div class="row"><span class="lbl">Permesso</span>${dur('perm', i.perm)}</div>` : ''}
+    </div>`;
+  }
+  if (i.hasOT) {
+    const sign = i.raw.ot ? Math.sign(i.raw.ot) : (ui.signs[k] || 1);
+    const signSeg = seg([{ id: '1', label: '+' }, { id: '-1', label: '−' }], String(sign), 'sign', 'mini');
+    let sug = '';
+    if (i.out != null && i.exit != null) {
+      const d = i.out - i.exit;
+      if (d !== i.ot) sug = `<div class="row"><span class="lbl">Suggerito dall’uscita effettiva<br><b>${d === 0 ? 'in orario' : fdur(d, true)}</b></span><button class="pillbtn" data-act="sugg">Usa</button></div>`;
+    }
+    h += `<div class="cap" style="margin-top:20px"><span>Straordinario</span></div><div class="group">
+      <div class="row"><span class="lbl">Durata</span><span class="ctl">${signSeg}${dur('ot', Math.abs(i.ot))}</span></div>${sug}</div>
+      <div class="foot">Usa − per un’uscita anticipata: il tempo si sottrae dal saldo ore.</div>`;
+    const custom = ui.custom[k] || i.raw.work != null || i.raw.brk != null;
+    h += `<div class="group" style="margin-top:20px">
+      <div class="row"><span class="lbl">Personalizza giornata<br><span class="u">Ore previste e pausa solo per questo giorno</span></span>${toggle(custom)}</div>
+      ${custom ? `<div class="row"><span class="lbl">Ore previste</span>${dur('work', i.work)}</div>${i.usesTimes ? `<div class="row"><span class="lbl">Pausa</span>${dur('brk', i.brk, 3)}</div>` : ''}` : ''}
+    </div>`;
+  }
+  return h;
+}
+
+/* ───────── schermate ───────── */
+function viewOggi() {
+  const k = todayKey();
+  const i = info(k);
+  const saldo = totalSaldo();
+  return `<div class="large">Oggi</div><div class="subtitle">${cap(fmtDay.format(new Date()))}</div>
+    <div class="dayform" data-k="${k}">${dayForm(k, { today: true })}</div>
+    <button class="group" data-act="tab" data-v="riepilogo" style="width:100%;display:block;margin-top:20px"><span class="row"><span class="lbl">Saldo ore</span><b class="${cls(saldo)}" style="color:${saldo > 0 ? 'var(--green)' : saldo < 0 ? 'var(--red)' : 'var(--label2)'}">${saldo ? fdur(saldo, true) : '0m'}</b></span></button>`;
+}
+
+function historyKeys() {
+  const keys = Object.keys(state.days).sort();
+  const today = todayKey();
+  let start = keys.length ? keys[0] : today;
+  let end = keys.length && keys[keys.length - 1] > today ? keys[keys.length - 1] : today;
+  if (start > today) start = today;
+  const out = [];
+  for (let d = parse(end); ymd(d) >= start; d.setDate(d.getDate() - 1)) {
+    const k = ymd(d);
+    if (state.days[k]) out.push(k);
+    else if (isWeekend(d)) continue;
+    else if (isHoliday(d)) out.push(k);
+    else if (k <= today) out.push(k);
+  }
+  return out;
+}
+
+function rowHTML(k) {
+  const i = info(k), d = parse(k), today = todayKey();
+  const missing = k < today && i.usesTimes && i.in == null && !(state.days[k] && !i.usesTimes);
+  const isToday = k === today;
+  let sub;
+  if (i.usesTimes) {
+    if (i.in == null) sub = missing ? 'Manca l’ingresso' : 'Nessun ingresso registrato';
+    else sub = i.out != null ? `${fromMin(i.in)} – ${fromMin(i.out)}` : `${fromMin(i.in)} · uscita prevista ${fromMin(i.exit)}`;
+    if (i.perm) sub += ` · permesso ${fdur(i.perm)}`;
+  } else if (i.type === 'smart') sub = 'Nessuna timbratura';
+  else if (i.type === 'festivo') sub = state.days[k] ? 'Giorno festivo' : 'Festività';
+  else sub = 'Nessun calcolo';
+  const bal = balanceOf(i);
+  const badge = bal ? `<span class="bd ${cls(bal)}">${fdur(bal, true)}</span>` : '';
+  const can = !!state.days[k];
+  return `<div class="swipe ${can ? 'can' : ''} ${missing ? 'miss' : ''}" data-k="${k}">
+    ${can ? `<button class="swipe-del" data-act="del">Elimina</button>` : ''}
+    <button class="row-main" data-act="open">
+      <span class="dt"><span class="w">${fmtWd.format(d).replace('.', '')}</span><span class="n">${d.getDate()}</span></span>
+      <span class="rm"><div class="t">${TNAME[i.type]}${isToday ? '<i>Oggi</i>' : ''}</div><div class="d">${sub}</div></span>${badge}
+    </button></div>`;
+}
+
+function viewStorico() {
+  let h = `<div class="large">Storico</div><div class="tb"><button class="pillbtn" data-act="addday">+ Giorno</button><button class="pillbtn" data-act="addperiod">Periodo ferie o malattia</button></div>`;
+  const keys = historyKeys();
+  if (!Object.keys(state.days).length) h += `<div class="foot" style="margin-top:14px">Nessun giorno registrato. Inserisci l’ingresso da Oggi oppure aggiungi un giorno.</div>`;
+  let cur = '', open = false;
+  for (const k of keys) {
+    const ym = k.slice(0, 7);
+    if (ym !== cur) {
+      if (open) h += '</div>';
+      cur = ym; open = true;
+      const sal = totalSaldo(x => x.startsWith(ym));
+      h += `<div class="cap"><span>${monthName(+ym.slice(0, 4), +ym.slice(5, 7) - 1)} ${ym.slice(0, 4)}</span><span style="text-transform:none;letter-spacing:0;font-weight:600;color:${sal > 0 ? 'var(--green)' : sal < 0 ? 'var(--red)' : 'inherit'}">${sal ? fdur(sal, true) : ''}</span></div><div class="group" style="margin-top:0">`;
+    }
+    h += rowHTML(k);
+  }
+  if (open) h += '</div>';
+  return h;
+}
+
+function agg(pred) {
+  let saldo = 0, otPos = 0, lost = 0, wsum = 0, wn = 0, isum = 0, inn = 0;
+  const c = { ferie: 0, smart: 0, permesso: 0, malattia: 0 };
+  for (const k in state.days) {
+    if (!pred(k)) continue;
+    const i = info(k);
+    saldo += balanceOf(i);
+    if (i.ot > 0) otPos += i.ot;
+    if (i.ot < 0) lost += -i.ot;
+    lost += i.perm;
+    if (c[i.type] !== undefined) c[i.type]++;
+    if (i.usesTimes && i.in != null) {
+      isum += i.in; inn++;
+      if (i.out != null) { wsum += i.out - i.in - i.brk; wn++; }
+    }
+  }
+  return { saldo, otPos, lost, avgWork: wn ? wsum / wn : null, avgIn: inn ? isum / inn : null, c };
+}
+
+function chartHTML(y, hm) {
+  const data = [];
+  for (let m = 0; m < 12; m++) {
+    const pre = `${y}-${pad(m + 1)}-`; let s = 0;
+    for (const k in state.days) if (k.startsWith(pre)) { const o = info(k).ot; if (o > 0) s += o; }
+    data.push(s);
+  }
+  const max = Math.max(...data), W = 340, H = 150, top = 18, bot = 20, bh = H - top - bot, bw = 18, gap = (W - 12 * bw) / 13;
+  const letters = 'GFMAMGLASOND';
+  let g = '';
+  data.forEach((v, i) => {
+    const x = gap + i * (bw + gap), h = max ? v / max * bh : 0, y0 = top + bh - h;
+    if (v > 0) {
+      g += `<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="4" style="fill:var(--blue);opacity:${i === hm ? 1 : .38}"/>`;
+      g += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y0 - 4).toFixed(1)}" text-anchor="middle" font-size="9" style="fill:var(--label2)">${(v / 60).toFixed(1).replace('.', ',')}</text>`;
+    } else g += `<rect x="${x.toFixed(1)}" y="${top + bh - 2}" width="${bw}" height="2" rx="1" style="fill:var(--fill2)"/>`;
+    g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" font-weight="${i === hm ? 700 : 400}" style="fill:${i === hm ? 'var(--label)' : 'var(--label2)'}">${letters[i]}</text>`;
+  });
+  return `<div class="group chart"><h3>Straordinari per mese, ${y} <span class="u" style="font-weight:400">(ore)</span></h3>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Straordinari per mese">${g}${max === 0 ? `<text x="${W / 2}" y="${top + bh / 2}" text-anchor="middle" font-size="13" style="fill:var(--label2)">Nessuno straordinario registrato</text>` : ''}</svg></div>`;
+}
+
+function viewRiepilogo() {
+  const { y, m } = ui.rm;
+  const pm = `${y}-${pad(m + 1)}`, py = `${y}-`;
+  const A = agg(k => k.startsWith(pm)), B = agg(k => k.startsWith(py)), T = agg(() => true);
+  const sal = T.saldo;
+  const sg = v => `<div class="${cls(v)}">${v ? fdur(v, true) : '0m'}</div>`;
+  const dd = v => `<div>${v ? fdur(v) : '—'}</div>`;
+  const avg = v => `<div>${v == null ? '—' : fdur(v)}</div>`;
+  const inn = v => `<div>${v == null ? '—' : fromMin(v)}</div>`;
+  const num = v => `<div>${v}</div>`;
+  const neg = v => `<div class="${v ? 'neg' : ''}">${v ? '−' + fdur(v) : '—'}</div>`;
+  const row = (l, a, b, t) => `<div>${l}</div>${a}${b}${t}`;
+  return `<div class="large">Riepilogo</div>
+    <div class="group big-saldo"><div class="k">Saldo ore complessivo</div><div class="v ${cls(sal)}">${sal ? fdur(sal, true) : '0m'}</div></div>
+    <div class="mnav"><button data-act="rm" data-v="-1" aria-label="Mese precedente">‹</button><div class="ttl">${monthName(y, m)} ${y}</div><button data-act="rm" data-v="1" aria-label="Mese successivo">›</button></div>
+    <div class="group"><div class="tbl">
+      <div class="h">&nbsp;</div><div class="h">Mese</div><div class="h">Anno</div><div class="h">Totale</div>
+      ${row('Saldo ore', sg(A.saldo), sg(B.saldo), sg(T.saldo))}
+      ${row('Straordinari', dd(A.otPos), dd(B.otPos), dd(T.otPos))}
+      ${row('Permessi e uscite anticipate', neg(A.lost), neg(B.lost), neg(T.lost))}
+      ${row('Ore medie al giorno', avg(A.avgWork), avg(B.avgWork), avg(T.avgWork))}
+      ${row('Ingresso medio', inn(A.avgIn), inn(B.avgIn), inn(T.avgIn))}
+      ${row('Giorni di ferie', num(A.c.ferie), num(B.c.ferie), num(T.c.ferie))}
+      ${row('Giorni di smart working', num(A.c.smart), num(B.c.smart), num(T.c.smart))}
+      ${row('Giorni di permesso', num(A.c.permesso), num(B.c.permesso), num(T.c.permesso))}
+      ${row('Giorni di malattia', num(A.c.malattia), num(B.c.malattia), num(T.c.malattia))}
+    </div></div>
+    ${chartHTML(y, m)}`;
+}
+
+function viewImpostazioni() {
+  const s = state.settings;
+  const standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return `<div class="large">Impostazioni</div>
+    <div class="group">
+      <div class="row"><span class="lbl">Ore giornaliere</span>${dur('set-work', s.workMin)}</div>
+      <div class="row"><span class="lbl">Pausa pranzo</span>${dur('set-brk', s.breakMin, 3)}</div>
+    </div>
+    <div class="foot">Valgono per tutti i giorni, tranne quelli personalizzati. L’uscita è ingresso + ore giornaliere + pausa.</div>
+    <div class="cap"><span>Tema</span></div>
+    <div class="group" style="margin-top:0"><div class="row">${seg([{ id: 'auto', label: 'Automatico' }, { id: 'light', label: 'Chiaro' }, { id: 'dark', label: 'Scuro' }], s.theme, 'theme')}</div></div>
+    <div class="foot">${standalone ? 'I dati restano su questo iPhone.' : 'Per installare l’app: tocca Condividi in Safari, poi “Aggiungi a Home”. I dati restano su questo iPhone.'}</div>`;
+}
+
+/* ───────── fogli ───────── */
+function sheetDay(s) {
+  const d = parse(s.k), title = s.isNew ? 'Nuovo giorno' : cap((d.getFullYear() === new Date().getFullYear() ? fmtDay : fmtDayY).format(d));
+  const stored = !!state.days[s.k];
+  const del = !stored ? '' : s.confirm
+    ? `<div class="group" style="margin-top:20px"><button class="row full" data-act="delyes">Conferma eliminazione</button><button class="row full link" data-act="delno">Annulla</button></div>`
+    : `<div class="group" style="margin-top:20px"><button class="row full" data-act="delask">Elimina giorno</button></div>`;
+  return { title, body: `<div data-k="${s.k}">
+    ${s.isNew ? `<div class="group" style="margin-top:4px"><div class="row"><span class="lbl">Data</span><input type="date" data-f="newdate" value="${s.k}"></div></div><div style="height:14px"></div>` : ''}
+    <div class="dayform" data-k="${s.k}">${dayForm(s.k)}</div>${del}</div>` };
+}
+function periodDays(p) {
+  const out = [];
+  if (!p.from || !p.to || p.to < p.from) return out;
+  for (let d = parse(p.from), n = 0; ymd(d) <= p.to && n < 400; d.setDate(d.getDate() + 1), n++) if (isWorkday(d)) out.push(ymd(d));
+  return out;
+}
+function sheetPeriod() {
+  const p = ui.period, list = periodDays(p), repl = list.filter(k => state.days[k]).length;
+  const what = p.type === 'ferie' ? 'di ferie' : 'di malattia';
+  const msg = p.to < p.from ? 'La data di fine è prima di quella di inizio.'
+    : list.length ? `${list.length} ${list.length === 1 ? 'giorno lavorativo' : 'giorni lavorativi'} ${what} (weekend e festività esclusi)${repl ? ` · sostituisce ${repl} ${repl === 1 ? 'giorno già registrato' : 'giorni già registrati'}` : ''}.`
+    : 'Nessun giorno lavorativo nel periodo scelto.';
+  return { title: 'Nuovo periodo', body: `
+    <div class="daytype" style="margin-top:4px">${seg([{ id: 'ferie', label: 'Ferie' }, { id: 'malattia', label: 'Malattia' }], p.type, 'ptype')}</div>
+    <div class="group"><div class="row"><span class="lbl">Dal</span><input type="date" data-f="pfrom" value="${p.from}"></div>
+    <div class="row"><span class="lbl">Al</span><input type="date" data-f="pto" value="${p.to}"></div></div>
+    <div class="foot" style="margin-bottom:18px">${msg}</div>
+    <button class="btn" data-act="psave" ${list.length ? '' : 'disabled'}>Salva periodo</button>` };
+}
+function renderSheet() {
+  const s = ui.sheet; if (!s) return;
+  const sh = $('#sheet'), keep = $('#shBody') ? $('#shBody').scrollTop : 0;
+  const r = s.mode === 'day' ? sheetDay(s) : sheetPeriod();
+  sh.innerHTML = `<div class="sh-head"><div class="grab"></div><div class="sh-row" style="position:relative"><span class="t">${r.title}</span><button class="done" data-act="close">Fine</button></div></div><div id="shBody">${r.body}</div>`;
+  if (keep) $('#shBody').scrollTop = keep;
+}
+function showSheet() {
+  renderSheet();
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); }));
+}
+function closeSheet() {
+  if (!ui.sheet) return;
+  ui.sheet = null;
+  $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
+  document.body.style.overflow = '';
+  setTimeout(() => { if (!ui.sheet) $('#sheet').innerHTML = ''; }, 420);
+  refresh();
+}
+function openDay(k, isNew) { ui.sheet = { mode: 'day', k, isNew: !!isNew, confirm: false }; showSheet(); }
+function openPeriod() { const t = todayKey(); ui.period = { type: 'ferie', from: t, to: t }; ui.sheet = { mode: 'period' }; showSheet(); }
+
+/* ───────── rendering ───────── */
+const VIEWS = { oggi: viewOggi, storico: viewStorico, riepilogo: viewRiepilogo, impostazioni: viewImpostazioni };
+function renderNav() {
+  const sal = totalSaldo(), p = $('#saldoPill');
+  p.className = 'saldo ' + cls(sal);
+  p.textContent = `Saldo ${sal ? fdur(sal, true) : '0m'}`;
+  $('#navTitle').textContent = TITLES[ui.tab];
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === ui.tab));
+}
+function renderView() {
+  const v = $('#view'), y = window.scrollY;
+  v.innerHTML = VIEWS[ui.tab]();
+  v.style.animation = 'none';
+  window.scrollTo(0, y);
+}
+function refresh() { renderNav(); renderView(); if (ui.sheet) renderSheet(); }
+function setTab(t) {
+  if (ui.sheet) closeSheet();
+  ui.tab = t; closeSwipe();
+  $('#view').style.animation = '';
+  renderNav();
+  $('#view').innerHTML = VIEWS[t]();
+  window.scrollTo(0, 0); onScroll();
+}
+
+/* ───────── modifiche ───────── */
+function update(k, patch) {
+  let e = state.days[k] ? { ...state.days[k] } : { type: defType(k) };
+  Object.assign(e, patch);
+  for (const key of Object.keys(e)) if (e[key] === undefined) delete e[key];
+  if (e.type === defType(k) && isBlank(e)) delete state.days[k]; else state.days[k] = e;
+  save(); refresh();
+}
+function onDur(name, k, m) {
+  if (name === 'ot') { const i = info(k); const sg = i.raw.ot ? Math.sign(i.raw.ot) : (ui.signs[k] || 1); update(k, { ot: sg * m }); }
+  else if (name === 'perm') update(k, { perm: m });
+  else if (name === 'work') update(k, { work: m === state.settings.workMin ? undefined : m });
+  else if (name === 'brk') update(k, { brk: m === state.settings.breakMin ? undefined : m });
+  else if (name === 'set-work') { state.settings.workMin = Math.max(15, m); save(); refresh(); }
+  else if (name === 'set-brk') { state.settings.breakMin = m; save(); refresh(); }
+}
+function deleteDay(k) { delete state.days[k]; save(); refresh(); }
+function savePeriod() {
+  const p = ui.period;
+  for (const k of periodDays(p)) state.days[k] = { type: p.type };
+  save(); closeSheet(); setTab('storico');
+}
+
+/* ───────── eventi ───────── */
+let justSwiped = false;
+function act(t) {
+  const a = t.dataset.act, v = t.dataset.v, f = t.dataset.f;
+  const kEl = t.closest('[data-k]'), k = kEl && kEl.dataset.k;
+  switch (a) {
+    case 'tab': setTab(v); break;
+    case 'type': update(k, { type: v }); break;
+    case 'now': update(k, { [f]: fromMin(nowMin()) }); break;
+    case 'sign': {
+      const s = +v; ui.signs[k] = s; const i = info(k);
+      if (i.raw.ot) update(k, { ot: s * Math.abs(i.raw.ot) }); else refresh();
+      break;
+    }
+    case 'sugg': { const i = info(k); update(k, { ot: i.out - i.exit }); break; }
+    case 'custom': {
+      const i = info(k), on = ui.custom[k] || i.raw.work != null || i.raw.brk != null;
+      if (on) { ui.custom[k] = false; update(k, { work: undefined, brk: undefined }); } else { ui.custom[k] = true; refresh(); }
+      break;
+    }
+    case 'open': if (ui.openRow) { closeSwipe(); break; } openDay(k); break;
+    case 'del': closeSwipe(); deleteDay(k); break;
+    case 'delask': ui.sheet.confirm = true; refresh(); break;
+    case 'delno': ui.sheet.confirm = false; refresh(); break;
+    case 'delyes': deleteDay(k); closeSheet(); break;
+    case 'addday': openDay(todayKey(), true); break;
+    case 'addperiod': openPeriod(); break;
+    case 'close': closeSheet(); break;
+    case 'ptype': ui.period.type = v; refresh(); break;
+    case 'psave': savePeriod(); break;
+    case 'rm': {
+      let { y, m } = ui.rm; m += +v;
+      if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+      ui.rm = { y, m }; refresh(); break;
+    }
+    case 'theme': state.settings.theme = v; save(); applyTheme(); refresh(); break;
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) { closeSwipe(); return; }
+  if (justSwiped) return;
+  const sg = t.closest('.seg');
+  if (sg && !t.classList.contains('on')) {
+    sg.style.setProperty('--i', [...sg.querySelectorAll('button')].indexOf(t));
+    setTimeout(() => act(t), 170);
+  } else if (!sg) act(t);
+});
+document.addEventListener('change', e => {
+  const el = e.target, kEl = el.closest('[data-k]'), k = kEl && kEl.dataset.k, f = el.dataset.f;
+  if (f === 'in' || f === 'out') return update(k, { [f]: el.value || undefined });
+  const d = el.closest('.dur');
+  if (d) { const s = d.querySelectorAll('select'); return onDur(d.dataset.dur, k, (+s[0].value) * 60 + (+s[1].value)); }
+  if (f === 'newdate') { if (el.value) { ui.sheet.k = el.value; ui.sheet.confirm = false; refresh(); } }
+  if (f === 'pfrom') { if (el.value) { ui.period.from = el.value; if (ui.period.to < el.value) ui.period.to = el.value; refresh(); } }
+  if (f === 'pto') { if (el.value) { ui.period.to = el.value; refresh(); } }
+});
+
+/* scorrimento laterale per eliminare */
+let sw = null;
+function closeSwipe() { if (ui.openRow) { ui.openRow.classList.remove('open'); ui.openRow = null; } }
+const viewEl = $('#view');
+viewEl.addEventListener('touchstart', e => {
+  const row = e.target.closest('.swipe.can');
+  if (ui.openRow && ui.openRow !== row) closeSwipe();
+  if (!row) return;
+  const t = e.touches[0];
+  sw = { row, x: t.clientX, y: t.clientY, base: row.classList.contains('open') ? -88 : 0, lock: null, cur: 0 };
+}, { passive: true });
+viewEl.addEventListener('touchmove', e => {
+  if (!sw) return;
+  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (sw.lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+    sw.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+    if (sw.lock === 'h') sw.row.classList.add('drag');
+  }
+  if (sw.lock === 'h') {
+    e.preventDefault();
+    sw.cur = Math.max(-88, Math.min(0, sw.base + dx));
+    sw.row.querySelector('.row-main').style.transform = `translateX(${sw.cur}px)`;
+  }
+}, { passive: false });
+viewEl.addEventListener('touchend', () => {
+  if (!sw) return;
+  if (sw.lock === 'h') {
+    const row = sw.row; row.classList.remove('drag');
+    row.querySelector('.row-main').style.transform = '';
+    const open = sw.cur < -44;
+    row.classList.toggle('open', open); ui.openRow = open ? row : null;
+    justSwiped = true; setTimeout(() => { justSwiped = false; }, 80);
+  }
+  sw = null;
+});
+
+/* il foglio si chiude trascinando verso il basso */
+let sd = null;
+const sheetEl = $('#sheet');
+sheetEl.addEventListener('touchstart', e => {
+  if (!e.target.closest('.sh-head')) return;
+  sd = { y: e.touches[0].clientY, dy: 0 }; sheetEl.style.transition = 'none';
+}, { passive: true });
+sheetEl.addEventListener('touchmove', e => {
+  if (!sd) return;
+  sd.dy = Math.max(0, e.touches[0].clientY - sd.y); sheetEl.style.transform = `translateY(${sd.dy}px)`;
+}, { passive: true });
+sheetEl.addEventListener('touchend', () => {
+  if (!sd) return;
+  sheetEl.style.transition = ''; sheetEl.style.transform = '';
+  if (sd.dy > 110) closeSheet();
+  sd = null;
+});
+
+/* titolo grande che si riduce */
+function onScroll() { $('#nav').classList.toggle('solid', window.scrollY > 40); }
+window.addEventListener('scroll', onScroll, { passive: true });
+
+/* aggiornamento del conto alla rovescia */
+function tick() {
+  if (ui.today !== todayKey()) { ui.today = todayKey(); ui.rm = { y: new Date().getFullYear(), m: new Date().getMonth() }; refresh(); return; }
+  if (ui.tab === 'oggi' && !ui.sheet) {
+    const h = $('#hero');
+    if (h && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) {
+      const i = info(todayKey());
+      if (i.usesTimes) h.outerHTML = heroHTML(i);
+    }
+  }
+}
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* avvio */
+applyTheme();
+refresh();
+onScroll();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+window.__app = { state: () => state, info, fdur, periodDays, isHoliday, ui }; // utile per i collaudi
+})();
+</script>
+</body>
+</html>
