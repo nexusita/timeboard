@@ -81,12 +81,12 @@ button:active{transition-duration:.12s,.12s}
 input,select{font:inherit;color:var(--label)}
 
 /* ───── vetro ───── */
-.group,.hero,.saldo,.pillbtn,#tabs .in,#sheet,#toast .tt{
+.group,.hero,.saldo,.pillbtn,#tabs .in,#sheet,#picker,#toast .tt{
   position:relative;background:var(--glass);
   -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
   box-shadow:var(--shadow),inset 0 1px 0 var(--rim),inset 0 0 0 .5px var(--rim2);
 }
-.group::after,.hero::after,#tabs .in::after,#sheet::after,.saldo::after,.pillbtn::after,#toast .tt::after{
+.group::after,.hero::after,#tabs .in::after,#sheet::after,#picker::after,.saldo::after,.pillbtn::after,#toast .tt::after{
   content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:.75;
   background:linear-gradient(140deg,var(--rim) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,var(--rim) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
@@ -120,7 +120,6 @@ main{
   padding:calc(48px + env(safe-area-inset-top)) 16px calc(66px + env(safe-area-inset-bottom) + 44px);
 }
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-#view.anim :is(.large,.subtitle,.daytype,.hero,.group,.cap,.foot,.mnav,.tb){animation:rise .6s var(--ease) both;animation-delay:calc(var(--n,0) * 38ms)}
 .large{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.37px;margin:4px 0 2px}
 .subtitle{font-size:15px;color:var(--label2);margin:0 0 16px}
 .cap{font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--label2);margin:24px 16px 6px;display:flex;justify-content:space-between}
@@ -175,6 +174,9 @@ input[type=time],input[type=date]{
   padding:6px 10px;min-height:36px;min-width:92px;text-align:center;
 }
 input.auto{color:var(--label2)}
+.timebtn{background:var(--fill);border-radius:12px;padding:6px 10px;min-height:36px;min-width:92px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+.timebtn.auto,.timebtn.empty{color:var(--label2)}
+.timebtn:active{transform:scale(.95);opacity:.7}
 select.dsel{
   -webkit-appearance:none;appearance:none;background:var(--fill);border:0;border-radius:12px;
   padding:6px 8px;min-height:36px;min-width:52px;text-align:center;text-align-last:center;
@@ -292,6 +294,27 @@ select.dsel{
 .sh-row .done{font-weight:700;color:var(--blue);margin-left:auto;position:relative;z-index:1;padding:4px 6px}
 #shBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 28px}
 
+/* selettore orario a ruote */
+#pscrim{position:fixed;inset:0;z-index:60;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .45s var(--ease);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#pscrim.on{opacity:1;pointer-events:auto}
+#picker{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:70;margin:0 auto;max-width:584px;
+  border-radius:36px;padding:14px 18px 20px;background:var(--sheetbg);transform:translateY(130%);transition:transform .55s var(--ease);
+  -webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%)}
+#picker.on{transform:none}
+.pk-head{display:flex;align-items:center;justify-content:space-between;min-height:34px;position:relative}
+.pk-head .t{position:absolute;left:80px;right:80px;text-align:center;font-weight:600}
+.pk-head button{font-weight:600;color:var(--blue);padding:4px 6px;position:relative;z-index:1}
+.pk-head .done{font-weight:700}
+.pk-wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:220px;margin-top:6px}
+.pk-band{position:absolute;left:12%;right:12%;top:88px;height:44px;border-radius:14px;background:var(--fill)}
+.pk-colon{position:relative;font-size:26px;font-weight:700;width:14px;text-align:center}
+.wheel{position:relative;width:92px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  -webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:44px;line-height:44px;text-align:center;font-size:25px;font-weight:500;font-variant-numeric:tabular-nums;scroll-snap-align:center}
+
 /* barra delle schede: capsula fluttuante con lente */
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
   padding:0 16px calc(env(safe-area-inset-bottom) + 10px);pointer-events:none}
@@ -326,6 +349,8 @@ select.dsel{
 </div></nav>
 <div id="toast"><div class="tt"><span id="toastMsg"></span><button id="toastUndo" data-act="undo">Annulla</button></div></div>
 <div id="scrim" data-act="close"></div>
+<div id="pscrim" data-act="pk-cancel"></div>
+<div id="picker" role="dialog" aria-modal="true"></div>
 <div id="sheet" role="dialog" aria-modal="true"></div>
 
 <script>
@@ -338,7 +363,6 @@ const DEF = { workMin: 480, breakMin: 45, theme: 'auto' };
 const TYPES = [
   { id: 'normale',  label: 'Normale',  name: 'Normale' },
   { id: 'smart',    label: 'Smart',    name: 'Smart working' },
-  { id: 'permesso', label: 'Permesso', name: 'Permesso' },
   { id: 'ferie',    label: 'Ferie',    name: 'Ferie' },
   { id: 'malattia', label: 'Malattia', name: 'Malattia' },
   { id: 'festivo',  label: 'Festivo',  name: 'Festivo' }
@@ -351,7 +375,11 @@ let state = load();
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const s = JSON.parse(raw); return { settings: { ...DEF, ...(s.settings || {}) }, days: s.days || {} }; }
+    if (raw) {
+      const s = JSON.parse(raw), days = s.days || {};
+      for (const k in days) if (days[k].type === 'permesso') days[k].type = 'normale';   // il permesso ora è un campo del giorno Normale
+      return { settings: { ...DEF, ...(s.settings || {}) }, days };
+    }
   } catch (e) {}
   return { settings: { ...DEF }, days: {} };
 }
@@ -405,15 +433,15 @@ const isWorkday = d => !isWeekend(d) && !isHoliday(d);
 const defType = k => isHoliday(parse(k)) ? 'festivo' : 'normale';
 
 /* ───────── calcolo di un giorno ───────── */
-function info(k) {
+function info(k, ignoreDraft) {
   const e = state.days[k];
   const raw = e || {};
-  const type = e ? (e.type || 'normale') : defType(k);
-  const usesTimes = type === 'normale' || type === 'permesso';
+  const type = e ? (e.type === 'permesso' ? 'normale' : (e.type || 'normale')) : ((!ignoreDraft && ui.draft[k]) || defType(k));
+  const usesTimes = type === 'normale';
   const hasOT = usesTimes || type === 'smart';
   const work = raw.work != null ? raw.work : state.settings.workMin;
   const brk = raw.brk != null ? raw.brk : state.settings.breakMin;
-  const perm = type === 'permesso' ? (raw.perm || 0) : 0;
+  const perm = usesTimes ? (raw.perm || 0) : 0;
   const expected = Math.max(0, work - perm);
   const tin = usesTimes ? toMin(raw.in) : null;
   const exit = tin != null ? tin + expected + brk : null;
@@ -440,7 +468,7 @@ function totalSaldo(pred) {
 
 /* ───────── stato dell'interfaccia ───────── */
 const now0 = new Date();
-const ui = { tab: 'oggi', rm: { y: now0.getFullYear(), m: now0.getMonth() }, sheet: null, signs: {}, custom: {}, period: null, today: todayKey(), heroMode: null, openRow: null };
+const ui = { tab: 'oggi', rm: { y: now0.getFullYear(), m: now0.getMonth() }, sheet: null, signs: {}, custom: {}, period: null, today: todayKey(), heroMode: null, openRow: null, draft: {}, dp: {} };
 const TITLES = { oggi: 'Oggi', storico: 'Storico', riepilogo: 'Riepilogo', impostazioni: 'Impostazioni' };
 const TABS = ['oggi', 'storico', 'riepilogo', 'impostazioni'];
 
@@ -452,6 +480,7 @@ function applyTheme() {
 }
 
 /* ───────── componenti ───────── */
+const tbtn = (f, v, auto) => `<button class="timebtn${auto ? ' auto' : ''}${v ? '' : ' empty'}" data-act="picktime" data-f="${f}" aria-label="${f === 'in' ? 'Ingresso' : 'Uscita effettiva'}">${v || '--:--'}</button>`;
 function seg(items, sel, act, extra = '') {
   const i = Math.max(0, items.findIndex(x => x.id === sel));
   return `<div class="seg ${extra}" style="--n:${items.length};--i:${i}"><span class="th"></span>${items.map(x =>
@@ -511,28 +540,42 @@ function playRing() {
 function noteHTML(i) {
   let t;
   if (i.type === 'smart') t = `<b>Smart working.</b> Nessuna timbratura richiesta: il giorno conta come ${fdur(i.work)} lavorate e il saldo ore non cambia.`;
-  else if (i.type === 'ferie') t = `<b>Ferie.</b> Nessun calcolo, il giorno non entra nel saldo ore. Per più giorni usa Periodo nello Storico.`;
-  else if (i.type === 'malattia') t = `<b>Malattia.</b> Nessun calcolo. Per più giorni usa Periodo nello Storico.`;
+  else if (i.type === 'ferie') t = `<b>Ferie.</b> Nessun calcolo, il giorno non entra nel saldo ore. Per più giorni scegli il periodo qui sotto.`;
+  else if (i.type === 'malattia') t = `<b>Malattia.</b> Nessun calcolo. Per più giorni scegli il periodo qui sotto.`;
   else t = `<b>${isHoliday(parse(i.k)) ? 'Festività' : 'Giorno festivo'}.</b> Nessun calcolo.`;
   return `<div class="group"><div class="row note">${t}</div></div>`;
 }
 
+const PNAME = { ferie: ['di ferie', 'Registra ferie'], malattia: ['di malattia', 'Registra malattia'], festivo: ['festivi', 'Registra giorni festivi'], smart: ['di smart working', 'Registra smart working'] };
+function periodForm(k, i) {
+  const p = ui.dp[k] || { from: k, to: k }, list = periodDays(p), nm = PNAME[i.type];
+  const msg = p.to < p.from ? 'La data di fine è prima di quella di inizio.'
+    : list.length ? `${list.length} ${list.length === 1 ? 'giorno lavorativo' : 'giorni lavorativi'} ${nm[0]} (weekend e festività esclusi).`
+    : 'Nessun giorno lavorativo nel periodo scelto.';
+  return `<div class="cap" style="margin-top:20px"><span>Periodo</span></div><div class="group" style="margin-top:0">
+    <div class="row"><span class="lbl">Dal</span><input type="date" data-f="dpfrom" value="${p.from}"></div>
+    <div class="row"><span class="lbl">Al</span><input type="date" data-f="dpto" value="${p.to}"></div></div>
+    <div class="foot" style="margin-bottom:14px">${msg}</div>
+    <button class="btn plain" data-act="dpsave" data-v="${i.type}" ${list.length ? '' : 'disabled'}>${nm[1]}</button>`;
+}
 function dayForm(k, o = {}) {
   const i = info(k);
   let h = `<div class="daytype">${seg(TYPES.map(t => ({ id: t.id, label: t.label })), i.type, 'type')}</div>`;
   if (o.today && i.usesTimes) h += heroHTML(i);
-  if (!i.usesTimes) h += noteHTML(i);
+  if (!i.usesTimes) h += noteHTML(i) + periodForm(k, i);
 
   if (i.usesTimes) {
     const manual = i.manualOut != null;
     const outVal = manual ? fromMin(i.manualOut) : (i.exit != null ? fromMin(i.exit) : '');
     const outNote = manual ? 'Impostata a mano' : 'Automatica';
     h += `<div class="group">
-      <div class="row"><span class="lbl">Ingresso</span><span class="ctl"><input type="time" data-f="in" value="${i.raw.in || ''}">${i.raw.in ? `<button class="pillbtn" data-act="resetin">${ICON_RESET}Azzera</button>` : '<button class="pillbtn" data-act="now" data-f="in">Ora</button>'}</span></div>
-      <div class="row"><span class="lbl"><span class="nw">Uscita effettiva</span><br><span class="u">${outNote}</span></span><span class="ctl"><input type="time" data-f="out" class="${manual ? '' : 'auto'}" value="${outVal}">${manual ? '<button class="pillbtn" data-act="autoout">Auto</button>' : '<button class="pillbtn" data-act="now" data-f="out">Ora</button>'}</span></div>
+      <div class="row"><span class="lbl">Ingresso</span><span class="ctl">${tbtn('in', i.raw.in || '', false)}${i.raw.in ? `<button class="pillbtn" data-act="resetin">${ICON_RESET}Azzera</button>` : '<button class="pillbtn" data-act="now" data-f="in">Ora</button>'}</span></div>
+      <div class="row"><span class="lbl"><span class="nw">Uscita effettiva</span><br><span class="u">${outNote}</span></span><span class="ctl">${tbtn('out', outVal, !manual)}${manual ? '<button class="pillbtn" data-act="autoout">Auto</button>' : '<button class="pillbtn" data-act="now" data-f="out">Ora</button>'}</span></div>
       ${!o.today ? `<div class="row"><span class="lbl">Uscita prevista</span><b>${i.exit != null ? fromMin(i.exit) : '—'}</b></div>` : ''}
-      ${i.type === 'permesso' ? `<div class="row"><span class="lbl">Permesso</span>${dur('perm', i.perm)}</div>` : ''}
-    </div>`;
+    </div>
+    <div class="cap" style="margin-top:20px"><span>Permesso</span></div><div class="group" style="margin-top:0">
+      <div class="row"><span class="lbl">Durata</span>${dur('perm', i.perm, 8)}</div></div>
+    <div class="foot">Le ore di permesso si sottraggono dal saldo e anticipano l’uscita prevista. Per un permesso di giornata inserisci le ore previste (${fdur(i.work)}).</div>`;
   }
   if (i.hasOT) {
     const sign = i.raw.ot ? Math.sign(i.raw.ot) : (ui.signs[k] || 1);
@@ -581,14 +624,16 @@ function historyKeys() {
 }
 
 function rowHTML(k) {
-  const i = info(k), d = parse(k), today = todayKey();
-  const missing = k < today && i.usesTimes && i.in == null;
+  const i = info(k, true), d = parse(k), today = todayKey();
+  const fullPerm = i.usesTimes && i.in == null && i.perm > 0 && i.perm >= i.work;
+  const missing = k < today && i.usesTimes && i.in == null && !fullPerm;
   const isToday = k === today;
   let sub;
   if (i.usesTimes) {
-    if (i.in == null) sub = missing ? 'Manca l’ingresso' : 'Nessun ingresso registrato';
+    if (fullPerm) sub = 'Permesso di giornata';
+    else if (i.in == null) sub = missing ? 'Manca l’ingresso' : 'Nessun ingresso registrato';
     else sub = i.out != null ? `${fromMin(i.in)} – ${fromMin(i.out)}` : `${fromMin(i.in)} · uscita prevista ${fromMin(i.exit)}`;
-    if (i.perm) sub += ` · permesso ${fdur(i.perm)}`;
+    if (i.perm && !fullPerm) sub += ` · permesso ${fdur(i.perm)}`;
   } else if (i.type === 'smart') sub = 'Nessuna timbratura';
   else if (i.type === 'festivo') sub = state.days[k] ? 'Giorno festivo' : 'Festività';
   else sub = 'Nessun calcolo';
@@ -631,7 +676,8 @@ function agg(pred) {
     if (i.ot > 0) otPos += i.ot;
     if (i.ot < 0) lost += -i.ot;
     lost += i.perm;
-    if (c[i.type] !== undefined) c[i.type]++;
+    if (c[i.type] !== undefined && i.type !== 'permesso') c[i.type]++;
+    if (i.perm > 0) c.permesso++;
     if (i.usesTimes && i.in != null) {
       isum += i.in; inn++;
       if (i.out != null) { wsum += i.out - i.in - i.brk; wn++; }
@@ -752,6 +798,7 @@ function showSheet() {
 }
 function closeSheet() {
   if (!ui.sheet) return;
+  if (ui.sheet.k) { delete ui.draft[ui.sheet.k]; delete ui.dp[ui.sheet.k]; }
   ui.sheet = null;
   $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on');
   document.body.style.overflow = '';
@@ -801,6 +848,30 @@ function morphInto(el, html) {
   morphKids(el, t.content);
 }
 
+/* selettore orario proprio: niente campo nativo di iOS (si chiudeva da solo e impostava l'ora attuale) */
+let pk = null;
+function openPicker(k, f) {
+  const i = info(k);
+  let v = f === 'in' ? i.raw.in : (i.manualOut != null ? i.raw.out : null);
+  if (!v) v = (f === 'out' && i.exit != null) ? fromMin(i.exit) : fromMin(nowMin());
+  const [h, m] = v.split(':').map(Number);
+  const opts = n => Array.from({ length: n }, (_, x) => `<div>${pad(x)}</div>`).join('');
+  pk = { k, f };
+  $('#picker').innerHTML = `<div class="pk-head"><button data-act="pk-cancel">Annulla</button><span class="t">${f === 'in' ? 'Ingresso' : 'Uscita effettiva'}</span><button class="done" data-act="pk-done">Fine</button></div>
+    <div class="pk-wheels"><div class="pk-band"></div><div class="wheel" id="wh">${opts(24)}</div><span class="pk-colon">:</span><div class="wheel" id="wm">${opts(60)}</div></div>`;
+  $('#wh').scrollTop = h * 44; $('#wm').scrollTop = m * 44;
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('#picker').classList.add('on'); $('#pscrim').classList.add('on'); }));
+}
+function closePicker() {
+  pk = null; $('#picker').classList.remove('on'); $('#pscrim').classList.remove('on');
+}
+function donePicker() {
+  if (!pk) return;
+  const rd = (id, max) => Math.max(0, Math.min(max, Math.round($(id).scrollTop / 44)));
+  const { k, f } = pk, v = `${pad(rd('#wh', 23))}:${pad(rd('#wm', 59))}`;
+  closePicker(); update(k, { [f]: v });
+}
+
 let toastTimer = null, undoFn = null;
 function showToast(msg, undo) {
   undoFn = undo;
@@ -828,9 +899,7 @@ function stagger() {
 function renderView(animate) {
   const v = $('#view'), y = window.scrollY;
   if (animate) {
-    v.classList.remove('anim');
     v.innerHTML = VIEWS[ui.tab]();
-    stagger();
     window.scrollTo(0, y);
   } else {
     morphInto(v, VIEWS[ui.tab]());
@@ -840,7 +909,7 @@ function renderView(animate) {
 function refresh() { renderNav(); renderView(false); if (ui.sheet) renderSheet(); }
 function setTab(t) {
   if (ui.sheet) closeSheet();
-  ui.tab = t; closeSwipe(); ui.heroMode = null;
+  ui.tab = t; closeSwipe();
   renderNav();
   window.scrollTo(0, 0);
   renderView(true); onScroll();
@@ -848,10 +917,11 @@ function setTab(t) {
 
 /* ───────── modifiche ───────── */
 function update(k, patch) {
-  let e = state.days[k] ? { ...state.days[k] } : { type: defType(k) };
+  let e = state.days[k] ? { ...state.days[k] } : { type: ui.draft[k] || defType(k) };
   Object.assign(e, patch);
   for (const key of Object.keys(e)) if (e[key] === undefined) delete e[key];
   if (e.type === defType(k) && isBlank(e)) delete state.days[k]; else state.days[k] = e;
+  if (state.days[k]) delete ui.draft[k];
   save(); refresh();
 }
 function onDur(name, k, m) {
@@ -876,8 +946,35 @@ function act(t) {
   const kEl = t.closest('[data-k]'), k = kEl && kEl.dataset.k;
   switch (a) {
     case 'tab': if (v !== ui.tab) setTab(v); break;
-    case 'type': update(k, { type: v }); break;
+    case 'type': {
+      if (!state.days[k]) {   // giorno non ancora registrato: la scelta del tipo è solo una bozza, nello Storico non compare nulla
+        if (v === defType(k)) delete ui.draft[k]; else ui.draft[k] = v;
+        refresh(); break;
+      }
+      const had = state.days[k] ? state.days[k].perm : 0;
+      if (v !== 'normale' && had) {
+        const prev = { ...state.days[k] };
+        update(k, { type: v, perm: undefined });
+        showToast('Permesso rimosso', () => { state.days[k] = prev; save(); refresh(); });
+      } else update(k, { type: v });
+      break;
+    }
     case 'now': update(k, { [f]: fromMin(nowMin()) }); break;
+    case 'picktime': openPicker(k, f); break;
+    case 'pk-done': donePicker(); break;
+    case 'pk-cancel': closePicker(); break;
+    case 'dpsave': {
+      const p = ui.dp[k] || { from: k, to: k }, list = periodDays(p);
+      if (!list.length) break;
+      const prev = list.map(d => [d, state.days[d] ? { ...state.days[d] } : undefined]);
+      for (const d of list) { if (!state.days[d] || state.days[d].type !== v) state.days[d] = { type: v }; delete ui.draft[d]; }
+      delete ui.dp[k]; save(); refresh();
+      showToast(list.length === 1 ? 'Giorno registrato' : `${list.length} giorni registrati`, () => {
+        for (const [d, e] of prev) { if (e) state.days[d] = e; else delete state.days[d]; }
+        save(); refresh();
+      });
+      break;
+    }
     case 'autoout': update(k, { out: undefined }); break;
     case 'resetin': {
       const prev = state.days[k] ? { ...state.days[k] } : undefined;
@@ -912,6 +1009,8 @@ function act(t) {
   }
 }
 document.addEventListener('click', e => {
+  const ae = document.activeElement;
+  if (ae && ae !== e.target && /INPUT|SELECT/.test(ae.tagName)) ae.blur();   // evita campi "rimasti attivi" che non si aggiornano
   const t = e.target.closest('[data-act]');
   if (!t) { closeSwipe(); return; }
   if (justSwiped) return;
@@ -925,7 +1024,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, kEl = el.closest('[data-k]'), k = kEl && kEl.dataset.k, f = el.dataset.f;
-  if (f === 'in' || f === 'out') return update(k, { [f]: el.value || undefined });
+  if (f === 'dpfrom' || f === 'dpto') {
+    const p = ui.dp[k] = ui.dp[k] || { from: k, to: k };
+    if (el.value) { p[f === 'dpfrom' ? 'from' : 'to'] = el.value; if (f === 'dpfrom' && p.to < p.from) p.to = p.from; }
+    return refresh();
+  }
   const d = el.closest('.dur');
   if (d) { const s = d.querySelectorAll('select'); return onDur(d.dataset.dur, k, (+s[0].value) * 60 + (+s[1].value)); }
   if (f === 'newdate') { if (el.value) { ui.sheet.k = el.value; ui.sheet.confirm = false; refresh(); } }
