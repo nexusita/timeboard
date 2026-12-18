@@ -1,5 +1,5 @@
 // Timeboard: salva l'app sul telefono per usarla anche senza rete.
-const CACHE = 'timeboard-v3';
+const CACHE = 'timeboard-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,6 +20,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (/\/icon-\d+\.png$/.test(new URL(req.url).pathname)) return;   // le icone vanno sempre prese dalla rete, mai dalla copia salvata
   const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
 
   if (isPage) {
