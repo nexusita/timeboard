@@ -358,6 +358,7 @@ select.dsel{
 'use strict';
 
 /* ───────── dati ───────── */
+const VERSION = '6';
 const KEY = 'le-mie-ore-v1';   // chiave invariata: i dati già inseriti restano
 const DEF = { workMin: 480, breakMin: 45, theme: 'auto' };
 const TYPES = [
@@ -433,10 +434,11 @@ const isWorkday = d => !isWeekend(d) && !isHoliday(d);
 const defType = k => isHoliday(parse(k)) ? 'festivo' : 'normale';
 
 /* ───────── calcolo di un giorno ───────── */
-function info(k, ignoreDraft) {
+function info(k, useDraft) {
   const e = state.days[k];
   const raw = e || {};
-  const type = e ? (e.type === 'permesso' ? 'normale' : (e.type || 'normale')) : ((!ignoreDraft && ui.draft[k]) || defType(k));
+  const stype = e ? (e.type === 'permesso' ? 'normale' : (e.type || 'normale')) : defType(k);
+  const type = (useDraft && ui.draft[k]) || stype;   // la scheda scelta è solo una vista: i dati registrati non cambiano finché non registri qualcosa
   const usesTimes = type === 'normale';
   const hasOT = usesTimes || type === 'smart';
   const work = raw.work != null ? raw.work : state.settings.workMin;
@@ -556,11 +558,14 @@ function periodForm(k, i) {
     <div class="row"><span class="lbl">Dal</span><input type="date" data-f="dpfrom" value="${p.from}"></div>
     <div class="row"><span class="lbl">Al</span><input type="date" data-f="dpto" value="${p.to}"></div></div>
     <div class="foot" style="margin-bottom:14px">${msg}</div>
-    <button class="btn plain" data-act="dpsave" data-v="${i.type}" ${list.length ? '' : 'disabled'}>${nm[1]}</button>`;
+    <button class="btn plain" data-act="dpsave" data-v="${i.type}" ${list.length ? '' : 'disabled'}>${nm[1]}</button>
+    ${state.days[k] && state.days[k].type === i.type ? `<div class="group" style="margin-top:14px"><button class="row full link" data-act="rmday">Rimuovi questo giorno</button></div>` : ''}`;
 }
 function dayForm(k, o = {}) {
-  const i = info(k);
+  const i = info(k, true);
   let h = `<div class="daytype">${seg(TYPES.map(t => ({ id: t.id, label: t.label })), i.type, 'type')}</div>`;
+  const st = state.days[k] ? (state.days[k].type === 'permesso' ? 'normale' : (state.days[k].type || 'normale')) : null;
+  if (st && st !== i.type) h += `<div class="foot" style="margin:-4px 16px 12px">Registrato come <b>${TNAME[st]}</b>. Scegli o inserisci qualcosa qui sotto per cambiarlo; finché non lo fai non cambia nulla.</div>`;
   if (o.today && i.usesTimes) h += heroHTML(i);
   if (!i.usesTimes) h += noteHTML(i) + periodForm(k, i);
 
@@ -624,7 +629,7 @@ function historyKeys() {
 }
 
 function rowHTML(k) {
-  const i = info(k, true), d = parse(k), today = todayKey();
+  const i = info(k), d = parse(k), today = todayKey();
   const fullPerm = i.usesTimes && i.in == null && i.perm > 0 && i.perm >= i.work;
   const missing = k < today && i.usesTimes && i.in == null && !fullPerm;
   const isToday = k === today;
@@ -750,7 +755,9 @@ function viewImpostazioni() {
     <div class="cap"><span>Tema</span></div>
     <div class="group" style="margin-top:0"><div class="row">${seg([{ id: 'auto', label: 'Automatico' }, { id: 'light', label: 'Chiaro' }, { id: 'dark', label: 'Scuro' }], s.theme, 'theme')}</div></div>
     <div class="foot">${standalone ? 'I dati restano su questo iPhone.' : 'Per installare l’app: tocca Condividi in Safari, poi “Aggiungi a Home”. I dati restano su questo iPhone.'}</div>
-    <div class="foot" style="text-align:center;margin-top:22px">Timeboard</div>`;
+    <div class="group" style="margin-top:22px"><button class="row full link" data-act="updateapp">Aggiorna app</button></div>
+    <div class="foot">Scarica l’ultima versione dal sito. I dati registrati restano sul telefono.</div>
+    <div class="foot" style="text-align:center;margin-top:22px">Timeboard · versione ${VERSION}</div>`;
 }
 
 /* ───────── fogli ───────── */
@@ -851,7 +858,7 @@ function morphInto(el, html) {
 /* selettore orario proprio: niente campo nativo di iOS (si chiudeva da solo e impostava l'ora attuale) */
 let pk = null;
 function openPicker(k, f) {
-  const i = info(k);
+  const i = info(k, true);
   let v = f === 'in' ? i.raw.in : (i.manualOut != null ? i.raw.out : null);
   if (!v) v = (f === 'out' && i.exit != null) ? fromMin(i.exit) : fromMin(nowMin());
   const [h, m] = v.split(':').map(Number);
@@ -917,7 +924,8 @@ function setTab(t) {
 
 /* ───────── modifiche ───────── */
 function update(k, patch) {
-  let e = state.days[k] ? { ...state.days[k] } : { type: ui.draft[k] || defType(k) };
+  let e = state.days[k] ? { ...state.days[k] } : { type: defType(k) };
+  if (ui.draft[k]) e.type = ui.draft[k];
   Object.assign(e, patch);
   for (const key of Object.keys(e)) if (e[key] === undefined) delete e[key];
   if (e.type === defType(k) && isBlank(e)) delete state.days[k]; else state.days[k] = e;
@@ -946,23 +954,21 @@ function act(t) {
   const kEl = t.closest('[data-k]'), k = kEl && kEl.dataset.k;
   switch (a) {
     case 'tab': if (v !== ui.tab) setTab(v); break;
-    case 'type': {
-      if (!state.days[k]) {   // giorno non ancora registrato: la scelta del tipo è solo una bozza, nello Storico non compare nulla
-        if (v === defType(k)) delete ui.draft[k]; else ui.draft[k] = v;
-        refresh(); break;
-      }
-      const had = state.days[k] ? state.days[k].perm : 0;
-      if (v !== 'normale' && had) {
-        const prev = { ...state.days[k] };
-        update(k, { type: v, perm: undefined });
-        showToast('Permesso rimosso', () => { state.days[k] = prev; save(); refresh(); });
-      } else update(k, { type: v });
-      break;
+    case 'type': {   // la scheda è solo una vista: cambiare tipo non modifica né cancella nulla di registrato
+      const stored = state.days[k] ? (state.days[k].type === 'permesso' ? 'normale' : (state.days[k].type || 'normale')) : defType(k);
+      if (v === stored) delete ui.draft[k]; else ui.draft[k] = v;
+      refresh(); break;
     }
     case 'now': update(k, { [f]: fromMin(nowMin()) }); break;
     case 'picktime': openPicker(k, f); break;
     case 'pk-done': donePicker(); break;
     case 'pk-cancel': closePicker(); break;
+    case 'rmday': {
+      const prev = state.days[k] ? { ...state.days[k] } : undefined;
+      deleteDay(k); delete ui.draft[k];
+      showToast('Giorno rimosso', () => { if (prev) state.days[k] = prev; save(); refresh(); });
+      break;
+    }
     case 'dpsave': {
       const p = ui.dp[k] || { from: k, to: k }, list = periodDays(p);
       if (!list.length) break;
@@ -973,6 +979,18 @@ function act(t) {
         for (const [d, e] of prev) { if (e) state.days[d] = e; else delete state.days[d]; }
         save(); refresh();
       });
+      break;
+    }
+    case 'updateapp': {
+      t.textContent = 'Aggiornamento…';
+      (async () => {
+        try {
+          const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+          await Promise.all(regs.map(r => r.unregister()));
+          if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+        } catch (e) {}
+        location.reload();
+      })();
       break;
     }
     case 'autoout': update(k, { out: undefined }); break;
@@ -989,7 +1007,7 @@ function act(t) {
       if (i.raw.ot) update(k, { ot: s * Math.abs(i.raw.ot) }); else refresh();
       break;
     }
-    case 'sugg': { const i = info(k); update(k, { ot: i.manualOut - i.exit }); break; }
+    case 'sugg': { const i = info(k, true); update(k, { ot: i.manualOut - i.exit }); break; }
     case 'open': if (ui.openRow) { closeSwipe(); break; } openDay(k); break;
     case 'del': closeSwipe(); deleteDay(k); break;
     case 'delask': ui.sheet.confirm = true; refresh(); break;
@@ -1100,7 +1118,7 @@ function tick() {
   if (ui.tab === 'oggi' && !ui.sheet) {
     const h = $('#hero');
     if (h && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) {
-      const i = info(todayKey());
+      const i = info(todayKey(), true);
       if (i.usesTimes) {
         const html = heroHTML(i, true);
         const t = document.createElement('template'); t.innerHTML = html;

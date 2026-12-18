@@ -1,5 +1,5 @@
 // Timeboard: salva l'app sul telefono per usarla anche senza rete.
-const CACHE = 'timeboard-v2';
+const CACHE = 'timeboard-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
       const fromCache = () => cache.match('./index.html').then(r => r || cache.match(req, { ignoreSearch: true }));
       try {
         const net = await Promise.race([
-          fetch(req),
+          fetch(req.url, { cache: 'no-cache' }),   // niente copia vecchia del browser: chiede sempre al sito se c'è una versione nuova
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
         ]);
         if (net && net.ok) { cache.put('./index.html', net.clone()); return net; }
@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
 
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
-      const net = fetch(req).then(r => {
+      const net = fetch(req.url, { cache: 'no-cache' }).then(r => {
         if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return r;
       }).catch(() => hit);
